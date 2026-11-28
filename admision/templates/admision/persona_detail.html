@@ -1,0 +1,98 @@
+{% extends 'admision/base.html' %}
+{% block content %}
+<div class="row">
+    <!-- Columna Izquierda: Datos del Interesado -->
+    <div class="col-md-4">
+        <div class="card shadow border-0 mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Ficha del Interesado</h5>
+            </div>
+            <div class="card-body">
+                <h4 class="fw-bold">{{ persona.nombres }} {{ persona.apellido_paterno }}</h4>
+                <p class="text-muted mb-1"><i class="fas fa-id-card me-2"></i>{{ persona.numero_documento }}</p>
+                <p class="text-muted mb-1"><i class="fas fa-envelope me-2"></i>{{ persona.correo }}</p>
+                <p class="text-muted mb-1"><i class="fas fa-phone me-2"></i>{{ persona.telefono }}</p>
+                <hr>
+                <p><strong>Canal:</strong> <span class="badge bg-info text-dark">{{ persona.get_canal_display }}</span></p>
+                <p><strong>Responsable:</strong> {{ persona.responsable.username|default:"No asignado" }}</p>
+                <a href="{% url 'persona_update' persona.pk %}" class="btn btn-warning btn-sm w-100">Editar Datos</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Seguimiento -->
+    <div class="col-md-8">
+        <!-- RF-AD08: Comunicaciones -->
+        <div class="card shadow border-0 mb-3">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Historial de Comunicaciones</h5>
+                <button class="btn btn-sm btn-light" data-bs-toggle="collapse" data-bs-target="#formComunicacion">+ Registrar</button>
+            </div>
+            <div class="collapse" id="formComunicacion">
+                <div class="card-body bg-light">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-4">{{ form_comunicacion.tipo }}</div>
+                            <div class="col-md-8">{{ form_comunicacion.asunto }}</div>
+                            <div class="col-12 mt-2">{{ form_comunicacion.descripcion }}</div>
+                        </div>
+                        <button type="submit" name="guardar_comunicacion" class="btn btn-primary mt-2">Guardar Comunicación</button>
+                    </form>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for c in comunicaciones %}
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ c.get_tipo_display }}: {{ c.asunto }}</strong>
+                        <small class="text-muted">{{ c.fecha|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <p class="mb-0 text-muted">{{ c.descripcion }}</p>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No hay comunicaciones registradas.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- RF-AD09 y RF-AD14: Actividades -->
+        <div class="card shadow border-0">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Actividades y Seguimiento</h5>
+                <button class="btn btn-sm btn-light" data-bs-toggle="collapse" data-bs-target="#formActividad">+ Programar</button>
+            </div>
+            <div class="collapse" id="formActividad">
+                <div class="card-body bg-light">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-4">{{ form_actividad.tipo }}</div>
+                            <div class="col-md-8">{{ form_actividad.fecha_programada }}</div>
+                            <div class="col-12 mt-2">{{ form_actividad.descripcion }}</div>
+                        </div>
+                        <button type="submit" name="guardar_actividad" class="btn btn-success mt-2">Programar Actividad</button>
+                    </form>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for a in actividades %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ a.get_tipo_display }}</strong>: {{ a.descripcion }}
+                        <br><small class="text-muted">Programada para: {{ a.fecha_programada|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    {% if a.completada %}
+                        <span class="badge bg-success">Completada</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pendiente</span>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No hay actividades programadas.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
