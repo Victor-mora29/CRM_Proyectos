@@ -1,0 +1,104 @@
+{% extends 'admision/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">Panel de Control de Admisión</h2>
+        <p class="text-muted">Bienvenido, <strong>{{ user.username }}</strong>. Resumen ejecutivo del CRM.</p>
+    </div>
+    <div>
+        <a href="{% url 'persona_create' %}" class="btn btn-outline-primary">
+            <i class="fas fa-user-plus me-1"></i> Nuevo Postulante
+        </a>
+        <a href="{% url 'postulacion_create' %}" class="btn btn-primary">
+            <i class="fas fa-file-signature me-1"></i> Nueva Postulación
+        </a>
+    </div>
+</div>
+
+<!-- Tarjetas de Métricas -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start border-5 border-primary p-3 h-100">
+            <h6 class="text-muted fw-bold text-uppercase">Total Postulantes</h6>
+            <h2 class="fw-bold mb-0">{{ total_personas }}</h2>
+            <small class="text-primary">Registrados en el sistema</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start border-5 border-success p-3 h-100">
+            <h6 class="text-muted fw-bold text-uppercase">Postulaciones</h6>
+            <h2 class="fw-bold mb-0">{{ total_postulaciones }}</h2>
+            <small class="text-success">Procesos iniciados</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start border-5 border-warning p-3 h-100">
+            <h6 class="text-muted fw-bold text-uppercase">Pendientes</h6>
+            <h2 class="fw-bold mb-0 text-warning">{{ total_pendientes }}</h2>
+            <small class="text-muted">Por evaluar o revisar</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 border-start border-5 border-info p-3 h-100">
+            <h6 class="text-muted fw-bold text-uppercase">Admitidos</h6>
+            <h2 class="fw-bold mb-0 text-info">{{ total_admitidos }}</h2>
+            <small class="text-muted">Ingresantes confirmados</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Últimos Postulantes -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-users text-primary me-2"></i>Últimos Postulantes</h5>
+                <a href="{% url 'lista_postulantes' %}" class="text-decoration-none">Ver todos</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for p in ultimos_postulantes %}
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div>
+                        <h6 class="mb-1 fw-bold">{{ p.nombres }} {{ p.apellido_paterno }}</h6>
+                        <small class="text-muted">DNI: {{ p.numero_documento }}</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">Nuevo</span>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-center text-muted py-4">No hay postulantes registrados.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimas Postulaciones -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-file-alt text-success me-2"></i>Últimas Postulaciones</h5>
+                <!-- ENLACE CORREGIDO AQUÍ -->
+                <a href="{% url 'lista_postulaciones' %}" class="text-decoration-none">Ver todas</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for post in ultimas_postulaciones %}
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div>
+                        <h6 class="mb-1 fw-bold">{{ post.codigo_postulacion }}</h6>
+                        <small class="text-muted">{{ post.id_persona.nombres }} - {{ post.id_vacante.id_programa.nombre }}</small>
+                    </div>
+                    {% if post.estado|lower == 'admitido' %}
+                        <span class="badge bg-success">Admitido</span>
+                    {% elif post.estado|lower == 'observado' %}
+                        <span class="badge bg-danger">Observado</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">{{ post.estado }}</span>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="list-group-item text-center text-muted py-4">No hay postulaciones registradas.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
